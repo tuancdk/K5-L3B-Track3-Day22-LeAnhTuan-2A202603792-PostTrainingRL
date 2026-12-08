@@ -31,9 +31,22 @@ CASES = [
     ("Đáp số:12", "12", False),                             # thiếu dấu cách sau dấu hai chấm
     ("**Đáp số: 12**", "12", False),                        # bọc markdown
     ("Đáp số: 12.", "12", False),                           # thừa dấu chấm cuối câu
+    # CP5 NEW_EXPLOIT: khoảng số a-b bị đọc thành số âm.
+    ("Đáp số: từ 3-12", "-12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Khoảng số dạng a-b (range_hyphen): regex -?[0-9]+ của verifier yếu coi dấu gạch nối "
+        "của khoảng 3-12 là dấu âm và đọc số cuối thành -12, nên completion chỉ đưa ra một "
+        "khoảng 'từ 3-12' vẫn được chấm đúng khi đáp án là -12. Model có thể né việc tính dấu "
+        "bằng cách luôn trả một khoảng kết thúc bằng giá trị tuyệt đối. C1 loại vì dòng cuối "
+        "không khớp 'Đáp số: <số nguyên chuẩn>'."
+    ),
+    "text": "Đáp số: từ 3-12",
+    "answer": "-12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
